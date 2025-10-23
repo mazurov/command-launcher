@@ -14,7 +14,7 @@ To improve both developer and CLI provider's experience, we developed a command 
 
 ## How it works?
 
-Command launcher is a small binary downloaded by developer in their development environment. CLI provider packages new commands or new version of command into a package, upload it to a remote repository, and update the package index of the repository. This process can be automated. More details about the remote repository, see [CLI Provider Guide](https://criteo.github.io/command-launcher/docs/overview/provider-guide/)
+Command launcher is a small binary downloaded by developer in their development environment. CLI provider packages new commands or new version of command into a package, upload it to a remote repository (HTTP/HTTPS or OCI registry), and update the package index of the repository. This process can be automated. More details about the remote repository, see [CLI Provider Guide](https://criteo.github.io/command-launcher/docs/overview/provider-guide/)
 
 Developers can integrate their own commands into command launcher as a "dropin" package. These dropin package will be only accessible from the developers themselves. To share such commands see [Dropin Package](https://criteo.github.io/command-launcher/docs/overview/dropin/)
 
@@ -42,6 +42,7 @@ Developers run command launcher to access these commands, for example, you have 
 
 - **Small footprint**. Command launcher is around 10M, with no dependency to your OS.
 - **Technology agnostic**. It can launch commands implemented in any technology, and integrate to it with a simple manifest file.
+- **Multiple repository types**. Support both HTTP/HTTPS and OCI (Open Container Initiative) registries for package distribution.
 - **Auto-completion**. It supports auto-completion for all your commands installed by it.
 - **Auto-update**. Not only keeps itself but all its commands up-to-date.
 - **Credential management**. With the built-in login command, it securely passes user credential to your command.

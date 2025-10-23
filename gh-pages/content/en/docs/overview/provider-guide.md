@@ -38,6 +38,13 @@ Command launcher synchronizes commands from the remote command repository. Comma
 
 ## Remote command repository
 
+Command launcher supports two types of remote repositories:
+
+1. **HTTP/HTTPS Repository** - A simple HTTP server with an index.json endpoint
+2. **OCI Registry** - Standard OCI-compliant container/artifact registry
+
+### HTTP/HTTPS Repository
+
 A remote command repository is a simple http server with following endpoints:
 
 - `/index.json`, which returns the list of packages available.
@@ -49,6 +56,60 @@ cola config command_repository_base_url https://my-remote-repository/root/url
 ```
 
 > NOTE: the command launcher will search for [command_repository_base_url]/index.json for the remote registry. You can also use a local folder as the "base url", for example, `/tmp/cola-remote-repository/`. In this case, you need to create the `index.json` registry file in the folder. This is useful for test purpose.
+
+### OCI Registry
+
+Command launcher also supports OCI (Open Container Initiative) registries for storing and distributing command packages. This provides several advantages:
+
+- Standard OCI distribution protocol
+- Built-in authentication and authorization
+- Digest-based verification
+- Support for popular registries (Docker Hub, GitHub Container Registry, Harbor, etc.)
+
+To configure an OCI registry as your remote repository:
+
+```shell
+cola config command_repository_base_url oci://registry.example.com/repo/commands
+```
+
+Or for additional remotes:
+
+```shell
+cola remote add myrepo oci://ghcr.io/myorg/commands
+```
+
+**OCI Package Format:**
+
+OCI packages should be stored as OCI artifacts with the following characteristics:
+
+- **Tag format**: `packageName-version` (e.g., `mypackage-1.0.0`) or just `version` if package name is in the repository path
+- **Layers**: One or more tar.gz layers containing the package files
+- **Contents**: Must include `manifest.mf` in the root of the extracted content
+
+**Example: Pushing a package to OCI registry**
+
+Using [ORAS](https://oras.land/):
+
+```shell
+# Create your package directory with manifest.mf
+mkdir mypackage
+cp manifest.mf mypackage/
+cp your-binary mypackage/
+
+# Push to OCI registry
+oras push registry.example.com/commands/mypackage:1.0.0 \
+  --artifact-type application/vnd.command-launcher.package.v1 \
+  mypackage/
+```
+
+**Authentication:**
+
+OCI registries support standard authentication methods:
+- Basic authentication (username/password)
+- Token-based authentication
+- Docker config.json credentials
+
+The command launcher will use credentials from your system's Docker configuration if available.
 
 You need to config an endpoint to auto update command launcher itself as well:
 
